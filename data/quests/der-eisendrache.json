@@ -1,0 +1,55 @@
+{
+  "id": "der-eisendrache",
+  "game": "black-ops-iii",
+  "map": "Der Eisendrache",
+  "quest": "Main Quest",
+  "ww": "",
+  "steps": [],
+  "tracker": [
+    {
+      "id": "fmxv7s055",
+      "type": "choice",
+      "options": [
+        "Wolf King on the Throne",
+        "Knight on the Horse",
+        "Castle on the Mountain",
+        "Wolf King and Arthur"
+      ],
+      "label": "Mission Control Painting"
+    },
+    {
+      "id": "fmxv7xpme",
+      "type": "choice",
+      "options": [
+        "Wolf King on the Throne",
+        "Knight on the Horse",
+        "Castle on the Mountain",
+        "Wolf King and Arthur"
+      ],
+      "label": "Clock Tower Painting"
+    },
+    {
+      "id": "fmxv7xquv",
+      "type": "choice",
+      "options": [
+        "Wolf King on the Throne",
+        "Knight on the Horse",
+        "Castle on the Mountain",
+        "Wolf King and Arthur"
+      ],
+      "label": "Statue Room Painting"
+    },
+    {
+      "id": "fmxv7xrs5",
+      "type": "choice",
+      "options": [
+        "Wolf King on the Throne",
+        "Knight on the Horse",
+        "Castle on the Mountain",
+        "Wolf King and Arthur"
+      ],
+      "label": "Demon Jar Room"
+    }
+  ],
+  "art": "img/der-eisendrache/der-eisendrache-easter-egg-guide-v0-pehmzq90mds5-mxv7tjby.webp"
+}
