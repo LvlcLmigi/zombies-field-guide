@@ -1,7 +1,7 @@
-import { GAMES } from '../data/games.js';
-import { QUESTS } from '../data/quests/index.js';
+import { DATA, loadData, isPreview } from './data.js';
+import { applyTheme } from './theme.js';
 import { questState, touch, markLast, resetQuest, getPref, setPref, lastQuest, anyState } from './store.js';
-import { getQuest, status, openSteps, doneCount, currentStep, nextOpen, stepsInTrack, trackName } from './model.js';
+import { clearCache, getQuest, status, openSteps, doneCount, currentStep, nextOpen, stepsInTrack, trackName } from './model.js';
 import { GLYPHS } from './glyphs.js';
 
 const $app = document.getElementById('app');
@@ -18,12 +18,14 @@ const glyphSvg = (d, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const OWNERS = ['Anyone', 'P1', 'P2', 'P3', 'P4'];
 
 let route = {};
+const games = () => (DATA.site && DATA.site.games) || [];
+const siteTitle = () => (DATA.site && DATA.site.title) || 'Zombies Field Guide';
 let overlay = null; // { kind: 'search' | 'map' | 'shot', ... }
 
 // ---------- routing ----------
 function parse() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  if (parts[0] === 'q' && QUESTS[parts[1]]) {
+  if (parts[0] === 'q' && DATA.quests[parts[1]]) {
     const q = getQuest(parts[1]);
     if (parts[2] === 'map' && q.branching) return { view: 'qmap', q };
     if (parts[2] === 's' && q.byId[parts[3]]) {
@@ -43,7 +45,7 @@ function barHtml() {
   let right = `<button type="button" class="btn search" data-act="search" aria-label="Search">${SEARCH_ICON}<span class="hide-sm">Search</span> <kbd>/</kbd></button>`;
   if (route.view !== 'library') {
     const q = route.q;
-    const game = GAMES.find((g) => g.id === q.game);
+    const game = games().find((g) => g.id === q.game);
     const st = questState(q.id);
     const cur = currentStep(q);
     const ticks = q.steps.map((s) => `<i class="${st.done[s.id] ? 'done' : (s.id === cur.id && route.view === 'quest' ? 'cur' : '')}"></i>`).join('');
@@ -57,7 +59,7 @@ function barHtml() {
   } else {
     mid = '<span class="spacer"></span>';
   }
-  return `<a class="brand" href="#/">Zombies Field Guide</a>${mid}${right}`;
+  return `<a class="brand" href="#/">${esc(siteTitle())}</a>${mid}${right}`;
 }
 
 function keysHtml() {
@@ -82,7 +84,7 @@ function progressText(q) {
 function libraryHtml() {
   const lastId = lastQuest();
   let resume = '';
-  if (lastId && QUESTS[lastId]) {
+  if (lastId && DATA.quests[lastId]) {
     const q = getQuest(lastId);
     const cur = currentStep(q);
     if (doneCount(q) < q.steps.length) {
@@ -97,11 +99,14 @@ function libraryHtml() {
         </span></a>`;
     }
   }
-  const gid = route.game && GAMES.some((g) => g.id === route.game) ? route.game : getPref('game', (lastId && QUESTS[lastId] && QUESTS[lastId].game) || GAMES[0].id);
-  const game = GAMES.find((g) => g.id === gid) || GAMES[0];
-  const tabs = GAMES.map((g) => `<a class="btn ${g.id === game.id ? 'on' : ''}" href="#/g/${g.id}" role="tab" aria-selected="${g.id === game.id}">${esc(g.name)}</a>`).join('');
+  if (!games().length) {
+    return `<div class="lib">${resume}<div class="empty-state"><h1 class="head">No guides yet</h1><p>Guides added on the admin page show up here.</p></div></div>`;
+  }
+  const gid = route.game && games().some((g) => g.id === route.game) ? route.game : getPref('game', (lastId && DATA.quests[lastId] && DATA.quests[lastId].game) || games()[0].id);
+  const game = games().find((g) => g.id === gid) || games()[0];
+  const tabs = games().map((g) => `<a class="btn ${g.id === game.id ? 'on' : ''}" href="#/g/${g.id}" role="tab" aria-selected="${g.id === game.id}">${esc(g.name)}</a>`).join('');
   const rows = game.maps.map((m, i) => {
-    const q = m.quest && QUESTS[m.quest] ? getQuest(m.quest) : null;
+    const q = m.quest && DATA.quests[m.quest] ? getQuest(m.quest) : null;
     const art = (q && q.art) || m.art;
     const thumb = `<span class="thumb-img"${art ? ` style="background-image:url('${esc(art)}')"` : ''} aria-hidden="true"></span>`;
     let name, length, prog;
@@ -245,7 +250,7 @@ function questHtml(q) {
   const side = `<aside class="side" aria-label="This run">
     ${minimapHtml(q, cur)}
     ${trackerHtml(q)}
-    <div class="side-foot"><span class="label">Sources: ${sources}</span><button type="button" class="link-btn" data-act="reset">Reset progress</button></div>
+    <div class="side-foot">${sources ? `<span class="label">Sources: ${sources}</span>` : ''}<button type="button" class="link-btn" data-act="reset">Reset progress</button></div>
   </aside>`;
   return `<div class="quest">${railHtml(q, cur)}${stage}${side}</div>`;
 }
@@ -306,7 +311,7 @@ function qmapHtml(q) {
 // ---------- overlays ----------
 function searchIndex() {
   const out = [];
-  for (const id of Object.keys(QUESTS)) {
+  for (const id of Object.keys(DATA.quests)) {
     const q = getQuest(id);
     out.push({ title: q.map, sub: `${q.quest}, start`, href: `#/q/${q.id}`, text: `${q.map} ${q.quest} ${q.ww || ''}`.toLowerCase() });
     for (const s of q.steps) {
@@ -412,13 +417,13 @@ function render() {
   $bar.innerHTML = barHtml();
   $keys.innerHTML = keysHtml();
   if (route.view === 'library') {
-    document.title = 'Zombies Field Guide';
+    document.title = siteTitle();
     $app.innerHTML = libraryHtml();
   } else {
     const q = route.q;
     markLast(q.id);
     if (route.view === 'qmap') {
-      document.title = `${q.map} quest map | Zombies Field Guide`;
+      document.title = `${q.map} quest map | ${siteTitle()}`;
       $app.innerHTML = qmapHtml(q);
     } else {
       const cur = currentStep(q);
@@ -556,4 +561,16 @@ window.addEventListener('zfg:sync', render);
 // remember the last game tab picked
 window.addEventListener('hashchange', () => { const m = location.hash.match(/^#\/g\/([\w-]+)/); if (m) setPref('game', m[1]); });
 
-render();
+async function start() {
+  try {
+    await loadData();
+  } catch (err) {
+    $app.innerHTML = '<div class="lib"><div class="empty-state"><h1 class="head">Could not load the guides</h1><p>Refresh the page to try again.</p></div></div>';
+    return;
+  }
+  applyTheme(DATA.site.theme);
+  clearCache();
+  if (isPreview()) document.body.classList.add('is-preview');
+  render();
+}
+start();

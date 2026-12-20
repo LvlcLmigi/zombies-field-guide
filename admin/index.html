@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Zombies Field Guide</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../" target="_blank" rel="noopener" id="brand">Zombies Field Guide</a>
+  <span class="label">Admin</span>
+  <span class="spacer"></span>
+  <span class="status" id="status" aria-live="polite"></span>
+  <a class="btn" id="preview-btn" href="../?preview" target="_blank" rel="noopener">Preview</a>
+  <button type="button" class="btn primary" id="publish-btn">Publish</button>
+</header>
+<div class="admin">
+  <nav class="admin-nav" id="nav" aria-label="Admin sections"></nav>
+  <main class="admin-main" id="main" tabindex="-1"></main>
+</div>
+<div id="modal" hidden></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

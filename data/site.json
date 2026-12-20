@@ -1,0 +1,28 @@
+{
+  "title": "Zombies Field Guide",
+  "theme": {
+    "colors": {
+      "ground": "#121211",
+      "bar": "#0B0B0A",
+      "panel": "#1A1917",
+      "panel2": "#1E1D1B",
+      "line": "#3A3834",
+      "ink": "#EDE8DD",
+      "ink2": "#D6D0C4",
+      "muted": "#A39E93",
+      "accent": "#F0A63A",
+      "accentInk": "#131312",
+      "done": "#6FB7D9"
+    },
+    "fonts": {
+      "head": "Teko",
+      "body": "Chakra Petch",
+      "mono": "Share Tech Mono"
+    },
+    "headCase": "uppercase",
+    "pattern": "hatch",
+    "patternStrength": 1
+  },
+  "games": [],
+  "quests": []
+}

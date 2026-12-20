@@ -1,22 +1,23 @@
 // Turns a quest file into a graph: each step knows its track and what must be done first.
-import { QUESTS } from '../data/quests/index.js';
+import { DATA } from './data.js';
 import { questState } from './store.js';
 
-const cache = {};
+let cache = {};
+export function clearCache() { cache = {}; }
 
 export function getQuest(id) {
   if (cache[id]) return cache[id];
-  const q = QUESTS[id];
+  const q = DATA.quests[id];
   if (!q) return null;
   const lastInTrack = {};
-  const steps = q.steps.map((s, i) => {
+  const steps = (q.steps || []).map((s, i) => {
     const track = s.track || 'main';
     const after = s.after || (lastInTrack[track] ? [lastInTrack[track]] : []);
     lastInTrack[track] = s.id;
     return { ...s, track, after, index: i, actions: s.actions || [], images: s.images || [] };
   });
   const byId = Object.fromEntries(steps.map((s) => [s.id, s]));
-  const tracks = q.tracks || [{ id: 'main', name: q.quest || 'Main quest' }];
+  const tracks = q.tracks && q.tracks.length ? q.tracks : [{ id: 'main', name: q.quest || 'Main quest' }];
   const branching = tracks.length > 1;
   cache[id] = { ...q, steps, byId, tracks, branching };
   return cache[id];
