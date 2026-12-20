@@ -1,5 +1,5 @@
 {
-  "title": "Zombies Field Guide",
+  "title": "COD Zombies Easter Egg Guides",
   "theme": {
     "colors": {
       "ground": "#121211",
@@ -10,7 +10,7 @@
       "ink": "#EDE8DD",
       "ink2": "#D6D0C4",
       "muted": "#A39E93",
-      "accent": "#F0A63A",
+      "accent": "#FF6D00",
       "accentInk": "#131312",
       "done": "#6FB7D9"
     },
@@ -23,6 +23,19 @@
     "pattern": "hatch",
     "patternStrength": 1
   },
-  "games": [],
+  "games": [
+    {
+      "id": "black-ops-iii",
+      "name": "Black Ops III",
+      "logo": "img/logos/gafbkc-659140745-mxv7b8mh.jpg",
+      "maps": []
+    },
+    {
+      "id": "game",
+      "name": "",
+      "logo": null,
+      "maps": []
+    }
+  ],
   "quests": []
 }
